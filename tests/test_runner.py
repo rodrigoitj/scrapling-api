@@ -243,6 +243,28 @@ def test_runner_fetch_with_css_selector(app):
     assert results[0].output == ["Hello"]
 
 
+def test_runner_fetch_returns_parsed_json(app):
+    mock_page = _make_mock_page()
+    mock_page.json.return_value = {"items": [{"id": 1}], "total": 1}
+    with app.app_context():
+        with patch("app.services.runner.DynamicFetcher") as MockDynamicFetcher:
+            MockDynamicFetcher.fetch.return_value = mock_page
+            from app.services.runner import execute_commands
+
+            results = execute_commands(
+                [
+                    FetchCommand(
+                        type="fetch",
+                        url="https://example.com/api",
+                        response_format="json",
+                    )
+                ]
+            )
+
+    assert results[0].status == "ok"
+    assert results[0].output == {"items": [{"id": 1}], "total": 1}
+
+
 def test_runner_fetch_with_cloudflare_solving_uses_stealthy_fetcher(app):
     mock_page = _make_mock_page()
     with app.app_context():
@@ -283,6 +305,28 @@ def test_runner_stealthy_fetch_returns_text(app):
     assert results[0].status == "ok"
     assert results[0].type == "stealthy_fetch"
     assert results[0].output == "<html>Stealth page</html>"
+
+
+def test_runner_stealthy_fetch_returns_parsed_json(app):
+    mock_page = _make_mock_page()
+    mock_page.json.return_value = ["first", "second"]
+    with app.app_context():
+        with patch("app.services.runner.StealthyFetcher") as MockStealthyFetcher:
+            MockStealthyFetcher.fetch.return_value = mock_page
+            from app.services.runner import execute_commands
+
+            results = execute_commands(
+                [
+                    StealthyFetchCommand(
+                        type="stealthy_fetch",
+                        url="https://example.com/api",
+                        response_format="json",
+                    )
+                ]
+            )
+
+    assert results[0].status == "ok"
+    assert results[0].output == ["first", "second"]
 
 
 # --------------------------------------------------------------------------- #

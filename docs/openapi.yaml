@@ -115,6 +115,14 @@ paths:
                       solve_cloudflare: true
                     - type: extract
                       css_selector: ".content p"
+              stealthy_json:
+                summary: Return a JSON API response as a structured object
+                value:
+                  commands:
+                    - type: stealthy_fetch
+                      url: "https://api.example.com/items"
+                      solve_cloudflare: true
+                      response_format: json
               follow_link:
                 summary: Follow a link from the current page
                 value:
@@ -282,6 +290,11 @@ components:
         css_selector:
           type: string
           description: If provided, returns text of all matched elements instead of raw HTML
+        response_format:
+          type: string
+          enum: [text, json]
+          default: text
+          description: Parse JSON responses into structured final_output
 
     PostCommand:
       type: object
@@ -327,6 +340,11 @@ components:
           default: true
         css_selector:
           type: string
+        response_format:
+          type: string
+          enum: [text, json]
+          default: text
+          description: Parse JSON responses into structured final_output
 
     FetchCommand:
       type: object
@@ -378,6 +396,11 @@ components:
         locale:
           type: string
           description: Locale string, e.g. "en-US"
+        response_format:
+          type: string
+          enum: [text, json]
+          default: text
+          description: Parse JSON responses into structured final_output
         solve_cloudflare:
           type: boolean
           default: false
@@ -438,6 +461,11 @@ components:
         hide_canvas:
           type: boolean
           default: false
+        response_format:
+          type: string
+          enum: [text, json]
+          default: text
+          description: Parse JSON responses into structured final_output
 
     ExtractCommand:
       type: object

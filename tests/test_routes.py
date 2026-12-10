@@ -98,6 +98,32 @@ def test_run_get_command_ok(client):
     assert data["results"][0]["status"] == "ok"
 
 
+def test_run_stealthy_fetch_json_response(client):
+    mock_page = _mock_page()
+    mock_page.json.return_value = {"items": [{"id": 1}], "total": 1}
+    with patch("app.services.runner.StealthyFetcher") as MockStealthyFetcher:
+        MockStealthyFetcher.fetch.return_value = mock_page
+        resp = client.post(
+            "/api/v1/runs",
+            json={
+                "commands": [
+                    {
+                        "type": "stealthy_fetch",
+                        "url": "https://example.com/api",
+                        "response_format": "json",
+                    }
+                ],
+                "cache": False,
+                "persist": False,
+            },
+        )
+
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["results"][0]["output"] == {"items": [{"id": 1}], "total": 1}
+    assert data["final_output"] == {"items": [{"id": 1}], "total": 1}
+
+
 def test_run_returns_cache_hit(client, app):
     app.config["CACHE_ENABLED"] = True
     cached_data = {

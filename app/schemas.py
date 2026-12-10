@@ -63,6 +63,7 @@ class GetCommand(BaseModel):
     impersonate: Optional[str] = None
     stealthy_headers: bool = True
     css_selector: Optional[str] = None
+    response_format: Literal["text", "json"] = "text"
 
     @field_validator("url")
     @classmethod
@@ -95,6 +96,7 @@ class PostCommand(BaseModel):
     impersonate: Optional[str] = None
     stealthy_headers: bool = True
     css_selector: Optional[str] = None
+    response_format: Literal["text", "json"] = "text"
 
     @field_validator("url")
     @classmethod
@@ -118,6 +120,7 @@ class FetchCommand(BaseModel):
     block_ads: bool = False
     locale: Optional[str] = None
     solve_cloudflare: bool = False
+    response_format: Literal["text", "json"] = "text"
 
     @field_validator("url")
     @classmethod
@@ -143,6 +146,7 @@ class StealthyFetchCommand(BaseModel):
     solve_cloudflare: bool = False
     allow_webgl: bool = True
     hide_canvas: bool = False
+    response_format: Literal["text", "json"] = "text"
 
     @field_validator("url")
     @classmethod

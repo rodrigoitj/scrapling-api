@@ -104,6 +104,22 @@ def _truncate(value: Any, max_len: int) -> Any:
     return value
 
 
+def _page_output(
+    page: Any,
+    response_format: str,
+    css_selector: Optional[str],
+    max_len: int,
+) -> Any:
+    if response_format == "json":
+        return _truncate(page.json(), max_len)
+    if css_selector:
+        return _truncate(
+            page.css(css_selector + "::text").getall(),
+            max_len,
+        )
+    return _truncate(page.text, max_len)
+
+
 # --------------------------------------------------------------------------- #
 # Execution context
 # --------------------------------------------------------------------------- #
@@ -144,16 +160,14 @@ def _run_get(cmd: GetCommand, ctx: _Context, cfg: dict) -> CommandResult:
     ctx.page = page
     ctx.url = cmd.url
 
-    output: Any
-    if cmd.css_selector:
-        output = _truncate(
-            page.css(cmd.css_selector + "::text").getall(),
+    return _ok(
+        _page_output(
+            page,
+            cmd.response_format,
+            cmd.css_selector,
             cfg["MAX_OUTPUT_LENGTH"],
         )
-    else:
-        output = _truncate(page.text, cfg["MAX_OUTPUT_LENGTH"])
-
-    return _ok(output)
+    )
 
 
 def _run_post(cmd: PostCommand, ctx: _Context, cfg: dict) -> CommandResult:
@@ -185,16 +199,14 @@ def _run_post(cmd: PostCommand, ctx: _Context, cfg: dict) -> CommandResult:
     ctx.page = page
     ctx.url = cmd.url
 
-    output: Any
-    if cmd.css_selector:
-        output = _truncate(
-            page.css(cmd.css_selector + "::text").getall(),
+    return _ok(
+        _page_output(
+            page,
+            cmd.response_format,
+            cmd.css_selector,
             cfg["MAX_OUTPUT_LENGTH"],
         )
-    else:
-        output = _truncate(page.text, cfg["MAX_OUTPUT_LENGTH"])
-
-    return _ok(output)
+    )
 
 
 def _run_fetch(cmd: FetchCommand, ctx: _Context, cfg: dict) -> CommandResult:
@@ -229,16 +241,14 @@ def _run_fetch(cmd: FetchCommand, ctx: _Context, cfg: dict) -> CommandResult:
     ctx.page = page
     ctx.url = cmd.url
 
-    output: Any
-    if cmd.css_selector:
-        output = _truncate(
-            page.css(cmd.css_selector + "::text").getall(),
+    return _ok(
+        _page_output(
+            page,
+            cmd.response_format,
+            cmd.css_selector,
             cfg["MAX_OUTPUT_LENGTH"],
         )
-    else:
-        output = _truncate(page.text, cfg["MAX_OUTPUT_LENGTH"])
-
-    return _ok(output)
+    )
 
 
 def _run_stealthy_fetch(cmd: StealthyFetchCommand, ctx: _Context, cfg: dict) -> CommandResult:
@@ -271,16 +281,14 @@ def _run_stealthy_fetch(cmd: StealthyFetchCommand, ctx: _Context, cfg: dict) -> 
     ctx.page = page
     ctx.url = cmd.url
 
-    output: Any
-    if cmd.css_selector:
-        output = _truncate(
-            page.css(cmd.css_selector + "::text").getall(),
+    return _ok(
+        _page_output(
+            page,
+            cmd.response_format,
+            cmd.css_selector,
             cfg["MAX_OUTPUT_LENGTH"],
         )
-    else:
-        output = _truncate(page.text, cfg["MAX_OUTPUT_LENGTH"])
-
-    return _ok(output)
+    )
 
 
 def _run_extract(cmd: ExtractCommand, ctx: _Context, cfg: dict) -> CommandResult:

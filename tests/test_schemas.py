@@ -185,6 +185,13 @@ def test_fetch_command_with_cloudflare_solving():
     assert cmd.solve_cloudflare is True
 
 
+def test_fetch_command_json_response_format():
+    cmd = FetchCommand(
+        type="fetch", url="https://example.com/api", response_format="json"
+    )
+    assert cmd.response_format == "json"
+
+
 # --------------------------------------------------------------------------- #
 # StealthyFetchCommand
 # --------------------------------------------------------------------------- #
