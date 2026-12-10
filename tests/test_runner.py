@@ -243,6 +243,27 @@ def test_runner_fetch_with_css_selector(app):
     assert results[0].output == ["Hello"]
 
 
+def test_runner_fetch_with_cloudflare_solving_uses_stealthy_fetcher(app):
+    mock_page = _make_mock_page()
+    with app.app_context():
+        with patch("app.services.runner.StealthyFetcher") as MockStealthyFetcher:
+            MockStealthyFetcher.fetch.return_value = mock_page
+            from app.services.runner import execute_commands
+
+            results = execute_commands(
+                [
+                    FetchCommand(
+                        type="fetch",
+                        url="https://example.com",
+                        solve_cloudflare=True,
+                    )
+                ]
+            )
+
+    assert results[0].status == "ok"
+    assert MockStealthyFetcher.fetch.call_args.kwargs["solve_cloudflare"] is True
+
+
 # --------------------------------------------------------------------------- #
 # stealthy_fetch command
 # --------------------------------------------------------------------------- #

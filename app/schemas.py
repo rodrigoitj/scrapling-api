@@ -117,6 +117,7 @@ class FetchCommand(BaseModel):
     dns_over_https: bool = False
     block_ads: bool = False
     locale: Optional[str] = None
+    solve_cloudflare: bool = False
 
     @field_validator("url")
     @classmethod

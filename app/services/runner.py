@@ -42,14 +42,31 @@ from app.schemas import (
 )
 
 # Module-level imports allow tests to patch app.services.runner.Fetcher etc.
-# The try/except makes the module importable in environments where scrapling is
-# not installed (e.g. a CI environment that only installs test dependencies).
+# Keep these imports independent: Scrapling 0.5 removed DynamicFetcher, and a
+# failure to import one fetcher must not disable the fetchers that remain.
 try:
-    from scrapling.fetchers import DynamicFetcher, Fetcher, StealthyFetcher
+    from scrapling.fetchers import Fetcher
 except ImportError:  # pragma: no cover
     Fetcher = None  # type: ignore[assignment,misc]
-    DynamicFetcher = None  # type: ignore[assignment,misc]
+
+try:
+    from scrapling.fetchers import StealthyFetcher
+except ImportError:  # pragma: no cover
     StealthyFetcher = None  # type: ignore[assignment,misc]
+
+try:
+    from scrapling.fetchers import DynamicFetcher
+except ImportError:
+    # Scrapling 0.5 consolidates browser fetching in StealthyFetcher.
+    DynamicFetcher = StealthyFetcher  # type: ignore[assignment,misc]
+
+
+def _require_fetcher(fetcher: Any, name: str) -> Any:
+    if fetcher is None:
+        raise RuntimeError(
+            f"Scrapling {name} is unavailable; install the 'scrapling[all]' package"
+        )
+    return fetcher
 
 
 # --------------------------------------------------------------------------- #
@@ -123,7 +140,7 @@ def _run_get(cmd: GetCommand, ctx: _Context, cfg: dict) -> CommandResult:
     if not cmd.verify_ssl:
         kwargs["verify"] = False
 
-    page = Fetcher.get(cmd.url, **kwargs)
+    page = _require_fetcher(Fetcher, "Fetcher").get(cmd.url, **kwargs)
     ctx.page = page
     ctx.url = cmd.url
 
@@ -164,7 +181,7 @@ def _run_post(cmd: PostCommand, ctx: _Context, cfg: dict) -> CommandResult:
     if not cmd.verify_ssl:
         kwargs["verify"] = False
 
-    page = Fetcher.post(cmd.url, **kwargs)
+    page = _require_fetcher(Fetcher, "Fetcher").post(cmd.url, **kwargs)
     ctx.page = page
     ctx.url = cmd.url
 
@@ -202,7 +219,13 @@ def _run_fetch(cmd: FetchCommand, ctx: _Context, cfg: dict) -> CommandResult:
     if cmd.locale:
         kwargs["locale"] = cmd.locale
 
-    page = DynamicFetcher.fetch(cmd.url, **kwargs)
+    if cmd.solve_cloudflare:
+        kwargs["solve_cloudflare"] = True
+        browser_fetcher = _require_fetcher(StealthyFetcher, "StealthyFetcher")
+    else:
+        browser_fetcher = _require_fetcher(DynamicFetcher, "browser fetcher")
+
+    page = browser_fetcher.fetch(cmd.url, **kwargs)
     ctx.page = page
     ctx.url = cmd.url
 
@@ -242,7 +265,9 @@ def _run_stealthy_fetch(cmd: StealthyFetchCommand, ctx: _Context, cfg: dict) -> 
     if cmd.extra_headers:
         kwargs["extra_headers"] = cmd.extra_headers
 
-    page = StealthyFetcher.fetch(cmd.url, **kwargs)
+    page = _require_fetcher(StealthyFetcher, "StealthyFetcher").fetch(
+        cmd.url, **kwargs
+    )
     ctx.page = page
     ctx.url = cmd.url
 
@@ -306,9 +331,13 @@ def _run_follow(cmd: FollowCommand, ctx: _Context, cfg: dict) -> CommandResult:
     }
 
     if cmd.use_stealthy:
-        page = StealthyFetcher.fetch(target_url, **browser_kwargs)
+        page = _require_fetcher(StealthyFetcher, "StealthyFetcher").fetch(
+            target_url, **browser_kwargs
+        )
     else:
-        page = DynamicFetcher.fetch(target_url, **browser_kwargs)
+        page = _require_fetcher(DynamicFetcher, "browser fetcher").fetch(
+            target_url, **browser_kwargs
+        )
 
     ctx.page = page
     ctx.url = target_url

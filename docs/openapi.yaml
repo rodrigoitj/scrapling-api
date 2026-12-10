@@ -12,7 +12,7 @@ info:
     |-------------------|--------------------------------------------------------------------------|
     | `get`             | Plain HTTP GET via `Fetcher` (no browser)                                |
     | `post`            | Plain HTTP POST via `Fetcher` (no browser)                               |
-    | `fetch`           | Browser automation via `DynamicFetcher` (headless Playwright)            |
+    | `fetch`           | Browser automation (headless Playwright; optional Cloudflare solve)       |
     | `stealthy_fetch`  | Stealth browser fetch via `StealthyFetcher` (anti-bot bypass, optional Cloudflare solve) |
     | `extract`         | Apply a CSS or XPath selector to the current page                        |
     | `follow`          | Resolve a link attribute from the current page, then fetch the target    |
@@ -378,6 +378,10 @@ components:
         locale:
           type: string
           description: Locale string, e.g. "en-US"
+        solve_cloudflare:
+          type: boolean
+          default: false
+          description: Use the stealth fetcher and attempt to solve Cloudflare challenges
 
     StealthyFetchCommand:
       type: object
@@ -491,7 +495,7 @@ components:
         use_stealthy:
           type: boolean
           default: false
-          description: Use StealthyFetcher instead of DynamicFetcher for the followed URL
+          description: Use StealthyFetcher for the followed URL
 
     # ---------------------------------------------------------------- Response
 

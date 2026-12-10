@@ -178,6 +178,13 @@ def test_fetch_command_wait_too_high():
         FetchCommand(type="fetch", url="https://example.com", wait=60000)
 
 
+def test_fetch_command_with_cloudflare_solving():
+    cmd = FetchCommand(
+        type="fetch", url="https://example.com", solve_cloudflare=True
+    )
+    assert cmd.solve_cloudflare is True
+
+
 # --------------------------------------------------------------------------- #
 # StealthyFetchCommand
 # --------------------------------------------------------------------------- #
